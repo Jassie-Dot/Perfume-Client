@@ -5,9 +5,9 @@ import Lenis from 'lenis';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import ScrollHeroCanvas from './components/ScrollHeroCanvas';
-import ScentPyramid from './components/ScentPyramid';
-import ProductShowcase from './components/ProductShowcase';
-import CraftBento from './components/CraftBento';
+import StorefrontTabs from './components/StorefrontTabs';
+import QuickViewModal from './components/QuickViewModal';
+import WishlistDrawer from './components/WishlistDrawer';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 
@@ -19,8 +19,16 @@ export default function App() {
   const [preloadProgress, setPreloadProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
+  const [activeTab, setActiveTab] = useState('collection');
+  const [shouldFocusSearch, setShouldFocusSearch] = useState(false);
+
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const [wishlistIds, setWishlistIds] = useState(['liquid-obsidian']);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   // Single Animation Loop: Lenis synced strictly inside ONE gsap.ticker
   useEffect(() => {
@@ -68,15 +76,35 @@ export default function App() {
     setIsReady(true);
   }, []);
 
-  const handleNavigate = useCallback((selector) => {
+  const scrollToElement = useCallback((selector) => {
     const el = document.querySelector(selector);
     if (!el) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { duration: 1.3 });
+      lenisRef.current.scrollTo(el, { duration: 1.25 });
     } else {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   }, []);
+
+  const handleSelectTab = useCallback(
+    (tabId, options = {}) => {
+      setActiveTab(tabId);
+      if (options.focusSearch) {
+        setShouldFocusSearch(true);
+      }
+      const storefrontEl = document.getElementById('storefront');
+      if (storefrontEl) {
+        // Scroll smoothly to top of light storefront tab bar
+        const targetY = storefrontEl.offsetTop + 96;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(targetY, { duration: 1.15 });
+        } else {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      }
+    },
+    []
+  );
 
   const scrollToProgress = useCallback((sectionEl, targetProgress) => {
     if (!sectionEl) return;
@@ -122,6 +150,34 @@ export default function App() {
     setCartItems([]);
   }, []);
 
+  const handleToggleWishlist = useCallback((productId) => {
+    setWishlistIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+  }, []);
+
+  const handleMoveWishlistToBag = useCallback(
+    (product, variant) => {
+      handleAddToCart(
+        {
+          id: `${product.id}-${variant.size}`,
+          productId: product.id,
+          name: product.name,
+          subtitle: product.subtitle,
+          size: variant.size,
+          volumeDetail: variant.volumeDetail,
+          price: variant.price,
+          image: product.image,
+        },
+        1,
+        true
+      );
+    },
+    [handleAddToCart]
+  );
+
   const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -130,29 +186,58 @@ export default function App() {
 
       <Navbar
         cartCount={totalCount}
+        wishlistCount={wishlistIds.length}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
         onOpenCart={() => setIsCartOpen(true)}
-        onNavigate={handleNavigate}
+        onOpenWishlist={() => setIsWishlistOpen(true)}
+        onScrollToHero={() => scrollToElement('#story')}
       />
 
       <main>
+        {/* Preserved Dark-Studio 550vh Scroll-Scrubbed Hero */}
         <ScrollHeroCanvas
           onPreloadProgress={handlePreloadProgress}
           onInitialReady={handleInitialReady}
           onReserveBottle={(product) => handleAddToCart(product, 1, true)}
-          onExploreNotes={() => handleNavigate('#notes')}
+          onExploreNotes={() => handleSelectTab('olfactory')}
           scrollToProgress={scrollToProgress}
         />
 
-        <ScentPyramid />
-
-        <ProductShowcase
-          onAddToCart={(product, qty) => handleAddToCart(product, qty, true)}
+        {/* Dark-to-Light Transition + Tabbed E-Commerce Storefront */}
+        <StorefrontTabs
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onAddToCart={handleAddToCart}
+          onQuickView={(product) => setQuickViewProduct(product)}
+          wishlistIds={wishlistIds}
+          onToggleWishlist={handleToggleWishlist}
+          shouldFocusSearch={shouldFocusSearch}
+          onSearchFocused={() => setShouldFocusSearch(false)}
         />
-
-        <CraftBento />
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onSelectTab={handleSelectTab}
+        onScrollToHero={() => scrollToElement('#story')}
+      />
+
+      <QuickViewModal
+        product={quickViewProduct}
+        isOpen={Boolean(quickViewProduct)}
+        onClose={() => setQuickViewProduct(null)}
+        onAddToCart={handleAddToCart}
+        isWishlisted={quickViewProduct ? wishlistIds.includes(quickViewProduct.id) : false}
+        onToggleWishlist={handleToggleWishlist}
+      />
+
+      <WishlistDrawer
+        isOpen={isWishlistOpen}
+        onClose={() => setIsWishlistOpen(false)}
+        wishlistIds={wishlistIds}
+        onRemoveWishlist={handleToggleWishlist}
+        onMoveToBag={handleMoveWishlistToBag}
+      />
 
       <CartDrawer
         isOpen={isCartOpen}

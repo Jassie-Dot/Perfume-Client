@@ -2,8 +2,13 @@
 
 @theme {
   --color-obsidian: #070709;
+  --color-alabaster-bg: #FAF7F2;
+  --color-travertine: #F2ECE1;
+  --color-ink: #141210;
+  --color-taupe: #6E665C;
   --color-gold: #D4AF37;
   --color-gold-glow: #E8C96A;
+  --color-gold-deep: #9E7822;
   --color-amber-highlight: #C47B2B;
   --color-alabaster: #F5F2EB;
   --color-muted-stone: #9A948A;
@@ -36,6 +41,7 @@
   font-family: var(--font-sans);
 }
 
+/* Dark Hero Glass Surfaces */
 .glass-surface {
   background: rgba(18, 17, 20, 0.65);
   backdrop-filter: blur(14px);
@@ -50,8 +56,20 @@
   border: 1px solid rgba(212, 175, 55, 0.24);
 }
 
-.hairline-gold {
-  background-color: rgba(212, 175, 55, 0.28);
+/* Light Luxury Gallery Surfaces */
+.light-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  box-shadow: 0 10px 30px -15px rgba(20, 18, 16, 0.08);
+}
+
+.light-card-hover {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.35s ease;
+}
+
+.light-card-hover:hover {
+  border-color: rgba(158, 120, 34, 0.35);
+  box-shadow: 0 24px 48px -18px rgba(20, 18, 16, 0.12);
 }
 
 @keyframes scrollPulse {
@@ -81,7 +99,7 @@
   }
 }
 
-/* Custom sleek dark scrollbar */
+/* Sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -89,8 +107,8 @@
   background: #070709;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.28);
+  background: rgba(212, 175, 55, 0.32);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.52);
+  background: rgba(212, 175, 55, 0.56);
 }
